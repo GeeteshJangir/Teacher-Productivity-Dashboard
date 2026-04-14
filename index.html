@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh;padding:24px 16px}
+  h1{font-size:22px;font-weight:500;color:#f8fafc;text-align:center;margin-bottom:4px}
+  .subtitle{text-align:center;font-size:13px;color:#64748b;margin-bottom:28px}
+  .badge{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:20px;padding:3px 12px;font-size:11px;color:#94a3b8;margin:0 4px}
+
+  /* INPUT PANEL */
+  .input-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:24px}
+  .input-card h2{font-size:13px;font-weight:500;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+  .inputs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .inp-group label{display:block;font-size:11px;color:#64748b;margin-bottom:4px}
+  .inp-group input[type=number]{width:100%;background:#0f1117;border:1px solid #334155;border-radius:6px;padding:6px 10px;color:#e2e8f0;font-size:13px;outline:none}
+  .inp-group input:focus{border-color:#6366f1}
+  .calc-btn{margin-top:16px;background:#6366f1;color:#fff;border:none;border-radius:8px;padding:9px 24px;font-size:13px;cursor:pointer;font-weight:500;transition:background .2s}
+  .calc-btn:hover{background:#4f46e5}
+
+  /* METRICS ROW */
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+  .metric{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px 16px;text-align:center}
+  .metric .val{font-size:26px;font-weight:500;line-height:1.1}
+  .metric .lbl{font-size:11px;color:#64748b;margin-top:4px}
+  .green{color:#34d399}
+  .amber{color:#fbbf24}
+  .blue{color:#60a5fa}
+  .purple{color:#a78bfa}
+
+  /* TABS */
+  .tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:6px 16px;font-size:12px;cursor:pointer;color:#94a3b8;transition:all .2s}
+  .tab.active{background:#6366f1;border-color:#6366f1;color:#fff}
+
+  /* COMPARISON TABLE */
+  .section{display:none}
+  .section.active{display:block}
+  .comp-table{width:100%;border-collapse:collapse;font-size:12px}
+  .comp-table th{background:#1e293b;padding:10px 12px;text-align:left;font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #334155}
+  .comp-table td{padding:10px 12px;border-bottom:1px solid #1e293b;vertical-align:top;line-height:1.5}
+  .comp-table tr:hover td{background:#1e293b}
+  .trad-time{color:#f87171;font-weight:500}
+  .ai-time{color:#34d399;font-weight:500}
+  .saved{color:#fbbf24;font-weight:500}
+  .task-icon{font-size:14px;margin-right:6px}
+
+  /* CHARTS */
+  .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:580px){.chart-row{grid-template-columns:1fr}}
+  .chart-card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px}
+  .chart-card h3{font-size:12px;color:#94a3b8;margin-bottom:14px;font-weight:500}
+  .bar-row{margin-bottom:10px}
+  .bar-label{font-size:11px;color:#94a3b8;margin-bottom:3px;display:flex;justify-content:space-between}
+  .bar-track{background:#0f1117;border-radius:4px;height:10px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+  .bar-trad{background:#f87171}
+  .bar-ai{background:#34d399}
+
+  /* TIMELINE */
+  .timeline{margin-top:4px}
+  .tl-row{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center;font-size:11px}
+  .tl-time{color:#64748b}
+  .tl-block{padding:5px 8px;border-radius:5px;color:#fff;font-size:10px;line-height:1.3}
+  .tl-trad{background:#374151}
+  .tl-ai{background:#1d3a2f;border:1px solid #065f46;color:#34d399}
+  .tl-saved-tag{background:#422006;border:1px solid #92400e;color:#fbbf24;border-radius:4px;padding:2px 6px;font-size:9px;white-space:nowrap}
+
+  /* ROI */
+  .roi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .roi-card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px}
+  .roi-card h3{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .roi-val{font-size:22px;font-weight:500;color:#34d399}
+  .roi-sub{font-size:11px;color:#64748b;margin-top:4px}
+
+  /* QUALITATIVE */
+  .qual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .qual-card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px}
+  .qual-card .icon{font-size:18px;margin-bottom:6px}
+  .qual-card h3{font-size:13px;font-weight:500;color:#f1f5f9;margin-bottom:4px}
+  .qual-card p{font-size:11px;color:#64748b;line-height:1.5}
+
+  .section-hdr{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;font-weight:500}
+  .legend{display:flex;gap:16px;margin-bottom:12px;font-size:11px}
+  .legend span{display:flex;align-items:center;gap:5px;color:#94a3b8}
+  .dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+
+<h1>Teacher Productivity Dashboard</h1>
+<p class="subtitle">Traditional Method vs AI-Enabled Method &nbsp;<span class="badge">Indian School Context</span><span class="badge">2025–26</span></p>
+
+<!-- INPUT PANEL -->
+<div class="input-card">
+  <h2>Configure Your Parameters</h2>
+  <div class="inputs-grid">
+    <div class="inp-group"><label>Lesson Planning (hrs/day)</label><input type="number" id="i_lesson" value="2" min="0" max="8" step="0.5"></div>
+    <div class="inp-group"><label>Content Creation (hrs/day)</label><input type="number" id="i_content" value="1.5" min="0" max="8" step="0.5"></div>
+    <div class="inp-group"><label>Assessment & Grading (hrs/day)</label><input type="number" id="i_assess" value="1.5" min="0" max="8" step="0.5"></div>
+    <div class="inp-group"><label>Student Feedback (hrs/day)</label><input type="number" id="i_feedback" value="0.5" min="0" max="8" step="0.5"></div>
+    <div class="inp-group"><label>Admin Tasks (hrs/day)</label><input type="number" id="i_admin" value="1" min="0" max="8" step="0.5"></div>
+    <div class="inp-group"><label>Classes per Day</label><input type="number" id="i_classes" value="6" min="1" max="12"></div>
+    <div class="inp-group"><label>Students per Class</label><input type="number" id="i_students" value="40" min="10" max="80"></div>
+    <div class="inp-group"><label>AI Tool Cost (₹/month)</label><input type="number" id="i_cost" value="3000" min="0" max="10000" step="500"></div>
+  </div>
+  <button class="calc-btn" onclick="calculate()">Calculate Impact</button>
+</div>
+
+<!-- METRICS -->
+<div class="metrics" id="metrics"></div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('comparison',this)">Comparison Table</div>
+  <div class="tab" onclick="showTab('charts',this)">Time Charts</div>
+  <div class="tab" onclick="showTab('daylife',this)">Day in the Life</div>
+  <div class="tab" onclick="showTab('roi',this)">ROI & Value</div>
+  <div class="tab" onclick="showTab('qualitative',this)">Benefits</div>
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="section active" id="sec-comparison">
+  <p class="section-hdr">Task-by-Task Breakdown</p>
+  <div style="overflow-x:auto;border-radius:10px;border:1px solid #334155">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Traditional Approach</th>
+          <th>Time (hrs)</th>
+          <th>AI-Enabled Approach</th>
+          <th>Time (hrs)</th>
+          <th>Saved</th>
+        </tr>
+      </thead>
+      <tbody id="comp-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="section" id="sec-charts">
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Daily time per task</h3>
+      <div class="legend"><span><span class="dot" style="background:#f87171"></span>Traditional</span><span><span class="dot" style="background:#34d399"></span>AI-Enabled</span></div>
+      <div id="bar-chart"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Weekly impact summary</h3>
+      <div id="weekly-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY IN THE LIFE -->
+<div class="section" id="sec-daylife">
+  <p class="section-hdr">Typical School Day (6:00 AM – 8:00 PM)</p>
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px">
+    <div class="tl-row" style="font-weight:500;font-size:11px;color:#64748b;margin-bottom:8px">
+      <div>Time</div><div>Traditional Day</div><div>AI-Powered Day</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</div>
+
+<!-- ROI -->
+<div class="section" id="sec-roi">
+  <p class="section-hdr">Return on Investment Analysis</p>
+  <div class="roi-grid" id="roi-grid"></div>
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;margin-top:16px">
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;font-weight:500">Monthly Time Distribution</p>
+    <div id="monthly-bars"></div>
+  </div>
+</div>
+
+<!-- QUALITATIVE -->
+<div class="section" id="sec-qualitative">
+  <p class="section-hdr">Qualitative Benefits of AI Integration</p>
+  <div class="qual-grid">
+    <div class="qual-card"><div class="icon">📘</div><h3>Richer Lesson Quality</h3><p>AI generates structured lesson plans with Bloom's taxonomy alignment, real-world examples, and multi-modal content — in minutes instead of hours.</p></div>
+    <div class="qual-card"><div class="icon">🎯</div><h3>Personalised Learning</h3><p>Tools like Google Gemini can generate differentiated worksheets for weak, average, and advanced learners — automatically adapting to each student's level.</p></div>
+    <div class="qual-card"><div class="icon">🧠</div><h3>Reduced Teacher Burnout</h3><p>Freeing 2–3 hrs/day from repetitive tasks reduces mental fatigue. Teachers report more energy for actual classroom engagement and student interaction.</p></div>
+    <div class="qual-card"><div class="icon">⚡</div><h3>Faster Feedback Cycles</h3><p>AI-assisted grading and rubric-based evaluation enables same-day feedback instead of 3–5 day delays — significantly improving student learning outcomes.</p></div>
+    <div class="qual-card"><div class="icon">📊</div><h3>Data-Driven Decisions</h3><p>AI tools can analyse class-level performance patterns, flag at-risk students, and suggest targeted interventions based on assessment data.</p></div>
+    <div class="qual-card"><div class="icon">🌟</div><h3>Professional Development</h3><p>Time saved can be reinvested in upskilling, collaborating with peers, and exploring innovative pedagogy — improving long-term career satisfaction.</p></div>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  {icon:'📘', name:'Lesson Planning',    id:'lesson',   aiRatio:0.35, tradTool:'Textbooks, handwritten notes', aiTool:'ChatGPT / Google Gemini'},
+  {icon:'📝', name:'Content Creation',   id:'content',  aiRatio:0.30, tradTool:'MS Word, manual PPTs',         aiTool:'Canva AI, MagicSchool AI'},
+  {icon:'📋', name:'Assessment & Grading',id:'assess',  aiRatio:0.30, tradTool:'Manual marking, answer keys',  aiTool:'Quizizz AI, Google Forms AI'},
+  {icon:'💬', name:'Student Feedback',   id:'feedback', aiRatio:0.40, tradTool:'Handwritten comments',         aiTool:'AI rubric comments, ChatGPT'},
+  {icon:'🗂️', name:'Admin Tasks',        id:'admin',    aiRatio:0.45, tradTool:'Excel, manual registers',      aiTool:'Google Workspace AI, Notion AI'},
+];
+
+let D = {};
+
+function getInputs(){
+  return {
+    lesson:   +document.getElementById('i_lesson').value,
+    content:  +document.getElementById('i_content').value,
+    assess:   +document.getElementById('i_assess').value,
+    feedback: +document.getElementById('i_feedback').value,
+    admin:    +document.getElementById('i_admin').value,
+    classes:  +document.getElementById('i_classes').value,
+    students: +document.getElementById('i_students').value,
+    cost:     +document.getElementById('i_cost').value,
+  };
+}
+
+function calculate(){
+  const inp = getInputs();
+  const totalTrad = inp.lesson + inp.content + inp.assess + inp.feedback + inp.admin;
+  let totalAI = 0, totalSaved = 0;
+  TASKS.forEach(t => {
+    const hrs = inp[t.id];
+    const aiHrs = +(hrs * t.aiRatio).toFixed(1);
+    const saved = +(hrs - aiHrs).toFixed(1);
+    totalAI += aiHrs; totalSaved += saved;
+  });
+  totalAI = +totalAI.toFixed(1);
+  totalSaved = +totalSaved.toFixed(1);
+  const pct = Math.round((totalSaved/totalTrad)*100);
+  const wkSaved = +(totalSaved*5).toFixed(1);
+  const moSaved = +(totalSaved*22).toFixed(0);
+  D = {inp, totalTrad, totalAI, totalSaved, pct, wkSaved, moSaved};
+  renderMetrics(D);
+  renderCompTable(D);
+  renderCharts(D);
+  renderDayLife(D);
+  renderROI(D);
+}
+
+function renderMetrics({totalTrad,totalAI,totalSaved,pct,wkSaved,moSaved}){
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="val trad-time">${totalTrad}h</div><div class="lbl">Traditional Daily Load</div></div>
+    <div class="metric"><div class="val ai-time">${totalAI}h</div><div class="lbl">AI-Enabled Daily Load</div></div>
+    <div class="metric"><div class="val amber">${totalSaved}h</div><div class="lbl">Hours Saved / Day</div></div>
+    <div class="metric"><div class="val green">${pct}%</div><div class="lbl">Productivity Gain</div></div>
+    <div class="metric"><div class="val blue">${wkSaved}h</div><div class="lbl">Hours Freed / Week</div></div>
+    <div class="metric"><div class="val purple">${moSaved}h</div><div class="lbl">Hours Freed / Month</div></div>
+  `;
+}
+
+function renderCompTable({inp}){
+  let rows = '';
+  TASKS.forEach(t => {
+    const trad = inp[t.id];
+    const ai = +(trad * t.aiRatio).toFixed(1);
+    const saved = +(trad - ai).toFixed(1);
+    rows += `<tr>
+      <td><span class="task-icon">${t.icon}</span>${t.name}</td>
+      <td style="color:#94a3b8;font-size:11px">${t.tradTool}</td>
+      <td class="trad-time">${trad}h</td>
+      <td style="color:#94a3b8;font-size:11px">${t.aiTool}</td>
+      <td class="ai-time">${ai}h</td>
+      <td class="saved">−${saved}h</td>
+    </tr>`;
+  });
+  document.getElementById('comp-body').innerHTML = rows;
+}
+
+function renderCharts({inp, totalTrad, totalAI, totalSaved, pct, wkSaved, moSaved}){
+  const max = Math.max(...TASKS.map(t=>inp[t.id]));
+  let bars = '';
+  TASKS.forEach(t => {
+    const trad = inp[t.id];
+    const ai = +(trad * t.aiRatio).toFixed(1);
+    const tw = Math.round((trad/max)*100);
+    const aw = Math.round((ai/max)*100);
+    bars += `<div class="bar-row">
+      <div class="bar-label"><span>${t.icon} ${t.name}</span><span style="color:#f87171">${trad}h → <span style="color:#34d399">${ai}h</span></span></div>
+      <div class="bar-track" style="margin-bottom:3px"><div class="bar-fill bar-trad" style="width:${tw}%"></div></div>
+      <div class="bar-track"><div class="bar-fill bar-ai" style="width:${aw}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('bar-chart').innerHTML = bars;
+
+  const wItems = [
+    {lbl:'Working hrs saved',val:`${wkSaved}h`,color:'#34d399'},
+    {lbl:'Productivity gain',val:`${pct}%`,color:'#fbbf24'},
+    {lbl:'Manual effort cut',val:`${Math.round((totalTrad-totalAI)/totalTrad*100)}%`,color:'#a78bfa'},
+    {lbl:'Monthly hrs freed',val:`${moSaved}h`,color:'#60a5fa'},
+  ];
+  document.getElementById('weekly-chart').innerHTML = wItems.map(w=>`
+    <div style="background:#0f1117;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11px;color:#94a3b8">${w.lbl}</span>
+      <span style="font-size:18px;font-weight:500;color:${w.color}">${w.val}</span>
+    </div>`).join('');
+}
+
+function renderDayLife({inp, totalTrad, totalAI, totalSaved}){
+  const schedule = [
+    {time:'6:00–7:30',trad:'Lesson planning (manual, textbooks)',ai:'AI draft lesson plan (15 min), review & personalise',saved:true},
+    {time:'7:30–8:00',trad:'Travel / prep',ai:'Travel / prep + AI generates today\'s quiz',saved:false},
+    {time:'8:00–2:00',trad:'Teaching 6 classes',ai:'Teaching 6 classes (better prepared)',saved:false},
+    {time:'2:00–3:30',trad:'Manual grading of assignments',ai:'AI-assisted grading with rubrics',saved:true},
+    {time:'3:30–4:30',trad:'Writing individual student feedback',ai:'AI draft feedback, teacher personalises',saved:true},
+    {time:'4:30–5:30',trad:'Creating tomorrow\'s worksheets/PPTs',ai:'Canva AI generates worksheets in 15 min',saved:true},
+    {time:'5:30–6:30',trad:'Admin: attendance, reports, records',ai:'Google Workspace AI auto-fills reports',saved:true},
+    {time:'6:30–8:00',trad:'Rest / family — exhausted',ai:'Professional development / family / rest',saved:false},
+  ];
+  document.getElementById('timeline').innerHTML = schedule.map(s=>`
+    <div class="tl-row">
+      <div class="tl-time">${s.time}</div>
+      <div class="tl-block tl-trad">${s.trad}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="tl-block tl-ai" style="flex:1">${s.ai}</div>
+        ${s.saved?'<span class="tl-saved-tag">Time saved</span>':''}
+      </div>
+    </div>`).join('');
+}
+
+function renderROI({inp, totalSaved, moSaved, pct}){
+  const annualHrs = totalSaved * 220;
+  const costPerHr = +(inp.cost / (moSaved||1)).toFixed(0);
+  const annualValue = Math.round(annualHrs * 150);
+  const roi = Math.round((annualValue - inp.cost*12) / (inp.cost*12) * 100);
+
+  document.getElementById('roi-grid').innerHTML = `
+    <div class="roi-card"><h3>Annual Hours Freed</h3><div class="roi-val">${Math.round(annualHrs)}h</div><div class="roi-sub">Based on 220 working days</div></div>
+    <div class="roi-card"><h3>Cost per Hour Saved</h3><div class="roi-val">₹${costPerHr}</div><div class="roi-sub">AI tool cost ₹${inp.cost}/month</div></div>
+    <div class="roi-card"><h3>Annual Time Value</h3><div class="roi-val">₹${annualValue.toLocaleString('en-IN')}</div><div class="roi-sub">@ ₹150/hr equivalent</div></div>
+    <div class="roi-card"><h3>Estimated ROI</h3><div class="roi-val">${roi}%</div><div class="roi-sub">Value vs AI subscription cost</div></div>
+  `;
+
+  const periods = [
+    {lbl:'Daily',trad:D.totalTrad,ai:D.totalAI},
+    {lbl:'Weekly',trad:+(D.totalTrad*5).toFixed(1),ai:+(D.totalAI*5).toFixed(1)},
+    {lbl:'Monthly',trad:+(D.totalTrad*22).toFixed(0),ai:+(D.totalAI*22).toFixed(0)},
+    {lbl:'Annual',trad:+(D.totalTrad*220).toFixed(0),ai:+(D.totalAI*220).toFixed(0)},
+  ];
+  const maxVal = periods[periods.length-1].trad;
+  document.getElementById('monthly-bars').innerHTML = periods.map(p=>`
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:4px">
+        <span>${p.lbl}</span>
+        <span style="color:#f87171">${p.trad}h</span>
+        <span style="color:#34d399">${p.ai}h</span>
+        <span style="color:#fbbf24">Saved: ${+(p.trad-p.ai).toFixed(1)}h</span>
+      </div>
+      <div class="bar-track" style="height:12px;margin-bottom:3px"><div class="bar-fill bar-trad" style="width:${Math.round(p.trad/maxVal*100)}%"></div></div>
+      <div class="bar-track" style="height:12px"><div class="bar-fill bar-ai" style="width:${Math.round(p.ai/maxVal*100)}%"></div></div>
+    </div>`).join('');
+}
+
+function showTab(id, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sec-'+id).classList.add('active');
+}
+
+calculate();
+</script>
+</body>
+</html>
